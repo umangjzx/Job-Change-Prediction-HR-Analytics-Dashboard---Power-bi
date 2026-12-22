@@ -122,6 +122,7 @@ AVERAGE(aug_train[training_hours])
 
 Avg City Dev Index =
 AVERAGE(aug_train[city_development_index])
+```
 
 ---
 
