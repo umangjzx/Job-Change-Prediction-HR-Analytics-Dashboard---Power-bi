@@ -26,6 +26,29 @@ The dashboard helps HR teams and stakeholders identify:
 
 ---
 
+## Architecture
+
+Data flow of the dashboard and of the repo's verification script (derived from the `.pbix`, `analysis/` and `.github/workflows/ci.yml`).
+
+```mermaid
+flowchart LR
+    src["aug_train.csv<br/>candidate records"] --> pq["Power Query<br/>cleaning, blanks to Unknown"]
+    pq --> tbl["aug_train table<br/>inside the .pbix"]
+    tbl --> dax["DAX measures<br/>Total Candidates, Job Switchers,<br/>Switch %, Avg Training Hours"]
+    dax --> p1["Job Change Overview"]
+    dax --> p2["Demographics Analysis"]
+    dax --> p3["Employment and Training Insights"]
+    dax --> p4["City and Development Index"]
+    tbl --> ver["analysis/verify_kpis.py<br/>PBIXRay reads the table"]
+    ver --> res["results/verified_kpis.json"]
+    res --> tst["tests/test_kpis.py"]
+    tst --> ci["GitHub Actions CI<br/>pytest + saved results are current"]
+```
+
+- **Source data / Power Query / DAX / report pages**: live inside `Job Change Prediction – HR Analytics Dashboard.pbix`. `aug_train.csv` itself is not stored in the repo.
+- **Verification**: `analysis/verify_kpis.py` recomputes the KPIs from the table embedded in the `.pbix` and writes `results/verified_kpis.json`.
+- **Checks**: `tests/test_kpis.py` and `.github/workflows/ci.yml` (pytest, then a diff to confirm the saved results are current).
+
 ## 📊 Dataset
 
 - **File:** `aug_train.csv`  
