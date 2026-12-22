@@ -49,7 +49,7 @@ High-level view for HR and management:
 - Total Candidates, Job Switchers, Switch % (KPI cards)
 - Donut chart: **Job Change Split (Will Change vs Will Not Change)**
 - Experience vs job change patterns
-- Slicers: gender, education level, experience, company type, company size
+- Slicers on this page: gender, education level, major discipline, company type (city and experience bins are on the Demographics page)
 
 ---
 
@@ -99,3 +99,24 @@ AVERAGE(aug_train[training_hours])
 
 Avg City Dev Index =
 AVERAGE(aug_train[city_development_index])
+
+---
+
+## ✅ Verified numbers
+
+Recomputed from the data stored inside the `.pbix` (no Power BI needed): `python analysis/verify_kpis.py`, results in `results/verified_kpis.json`, checked by `pytest` and CI. The dataset is the public HR job-change table `aug_train` (19,158 candidates).
+
+| KPI | Value |
+|---|---|
+| Total candidates | 19,158 |
+| Job switchers / non-switchers | 4,777 / 14,381 |
+| Switch % | 24.93% |
+| Average training hours | 65.37 |
+
+What the data says (associations in one snapshot, not causes):
+
+- **City development is the strongest signal.** Candidates from the least-developed quarter of cities (index 0.447 to 0.740) switch **49.8%** of the time; from the most developed quarter (0.920 to 0.949), **10.4%**. Correlation with the target is -0.34.
+- **No relevant experience** switches 33.8% vs 21.5% with it; **full-time students** 38.1% vs 21.1% for non-enrolled.
+- **Training hours barely matter** (correlation -0.02), so the "Training Hours vs Job Change" chart will look flat.
+- **Missing company information is itself a signal.** 35.1% of rows have no company size or type (shown as "Unknown" after Power Query); they switch at **38.0%** against 17.9% for the rest. Read the company-size and company-type charts with that large "Unknown" bar in mind.
+- The classes are imbalanced (about 25% switchers), so a model that predicts "won't switch" for everyone is 75% accurate; judge any prediction on this data by more than accuracy.
